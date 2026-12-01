@@ -33,17 +33,20 @@ jobs:
         id: kind
         shell: bash
         run: |
+          mkdir -p rerun-out
           re='^[][A-Za-z0-9_./: ,=+-]{1,200}$'
           if ! [[ "$TEST_ID" =~ $re ]]; then
+            echo "test_id contains invalid characters: $TEST_ID" > rerun-out/rerun.log
             echo "::error::test_id contains characters that are not allowed"; exit 2
           fi
           if [[ "$TEST_ID" == *"::"* ]]; then kind=pytest
           elif [[ "$TEST_ID" =~ ^Test[A-Za-z0-9_]*(/.*)?$ ]]; then kind=go
-          elif [[ "$TEST_ID" =~ ^[A-Za-z_][A-Za-z0-9_.]*\.[A-Za-z_][A-Za-z0-9_]*$ ]]; then kind=java
-          else echo "::error::cannot tell which runner to use for '$TEST_ID'"; exit 2
+          elif [[ "$TEST_ID" =~ ^[A-Za-z_][A-Za-z0-9_.]*\.[A-Za-z0-9_().,[[:space:]]-]+$ ]]; then kind=java
+          else
+            echo "Cannot determine runner for test_id: $TEST_ID" > rerun-out/rerun.log
+            echo "::error::cannot tell which runner to use for '$TEST_ID'"; exit 2
           fi
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
-          mkdir rerun-out
 
       - uses: actions/setup-python@v5
         if: steps.kind.outputs.kind == 'pytest'
@@ -90,7 +93,7 @@ jobs:
         with:
           name: rerun-log
           path: rerun-out/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Show a failing rerun as a red job
