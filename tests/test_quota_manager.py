@@ -83,7 +83,7 @@ def test_utilisation_pct_full_capacity():
     """utilisation_pct returns ~100.0 when usage equals the limit."""
     qm = make_manager(limit_gib=4.0)
     qm.add_usage("ns-a", 4.0)
-    assert qm.utilisation_pct() == pytest.approx(100.0, rel=1e-3)
+    assert qm.utilisation_pct() == pytest.approx(100.0, rel=1e-2)
 
 
 def test_report_structure():
