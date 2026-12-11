@@ -34,8 +34,7 @@ public class QuotaManager {
      * Record {@code gib} GiB of additional storage used by {@code namespace}.
      */
     public void addUsage(String namespace, double gib) {
-        long bytes = (long) (gib * 1024L * 1024L * 1024L);
-        usageBytes.put(namespace, bytes);           // BUG: overwrites, does not accumulate
+        usageBytes.merge(namespace, (long) (gib * 1024L * 1024L * 1024L), Long::sum);
     }
 
     public double getUsageGib(String namespace) {
